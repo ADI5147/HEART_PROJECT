@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heart Disease Predictor</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+    }
+    header {
+      background: #1a1a2e;
+      color: white;
+      width: 100%;
+      max-width: 700px;
+      padding: 20px 30px;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .heart { font-size: 1.8rem; animation: pulse 1.5s infinite; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+    header h1 { font-size: 1.4rem; }
+    header p { font-size: 0.8rem; color: #aaa; margin-top: 2px; }
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 700px;
+      padding: 32px;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #444;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 6px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #333;
+      background: #fafafa;
+      transition: border 0.2s;
+    }
+    .field select:focus, .field input:focus {
+      outline: none;
+      border-color: #e63946;
+      background: white;
+    }
+    .hint { font-size: 0.7rem; color: #999; margin-top: 4px; }
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #e63946;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    button:hover { background: #c1121f; transform: translateY(-1px); }
+    .result {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+      border: 2px solid;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result h2 { font-size: 1.4rem; margin-bottom: 6px; }
+    .result p { font-size: 0.9rem; opacity: 0.8; }
+    .confidence {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: rgba(0,0,0,0.07);
+    }
+    @media (max-width: 500px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="heart">🫀</div>
+  <div>
+    <h1>Heart Disease Predictor</h1>
+    <p>AI-powered • Logistic Regression • 85.25% Accuracy</p>
+  </div>
+</header>
+
+<div class="card">
+  <form action="/predict" method="POST">
+    <div class="grid">
+
+      <div class="field">
+        <label>Age</label>
+        <input type="number" name="age" min="1" max="120" placeholder="e.g. 52" required>
+      </div>
+
+      <div class="field">
+        <label>Sex</label>
+        <select name="sex" required>
+          <option value="">Select...</option>
+          <option value="1">Male</option>
+          <option value="0">Female</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Chest Pain Type</label>
+        <select name="cp" required>
+          <option value="">Select...</option>
+          <option value="0">Type 0 — Typical Angina</option>
+          <option value="1">Type 1 — Atypical Angina</option>
+          <option value="2">Type 2 — Non-anginal Pain</option>
+          <option value="3">Type 3 — Asymptomatic</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Resting Blood Pressure</label>
+        <input type="number" name="trestbps" placeholder="e.g. 120" required>
+        <span class="hint">mm Hg</span>
+      </div>
+
+      <div class="field">
+        <label>Cholesterol</label>
+        <input type="number" name="chol" placeholder="e.g. 200" required>
+        <span class="hint">mg/dl</span>
+      </div>
+
+      <div class="field">
+        <label>Fasting Blood Sugar</label>
+        <select name="fbs" required>
+          <option value="">Select...</option>
+          <option value="1">Yes — above 120 mg/dl</option>
+          <option value="0">No — below 120 mg/dl</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Resting ECG</label>
+        <select name="restecg" required>
+          <option value="">Select...</option>
+          <option value="0">Normal</option>
+          <option value="1">ST-T Abnormality</option>
+          <option value="2">Left Ventricular Hypertrophy</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Max Heart Rate</label>
+        <input type="number" name="thalach" placeholder="e.g. 150" required>
+        <span class="hint">beats per minute</span>
+      </div>
+
+      <div class="field">
+        <label>Exercise Induced Angina</label>
+        <select name="exang" required>
+          <option value="">Select...</option>
+          <option value="1">Yes</option>
+          <option value="0">No</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>ST Depression</label>
+        <input type="number" name="oldpeak" step="0.1" placeholder="e.g. 1.0" required>
+        <span class="hint">oldpeak value</span>
+      </div>
+
+      <div class="field">
+        <label>Slope</label>
+        <select name="slope" required>
+          <option value="">Select...</option>
+          <option value="0">0 — Upsloping</option>
+          <option value="1">1 — Flat</option>
+          <option value="2">2 — Downsloping</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Major Vessels (ca)</label>
+        <select name="ca" required>
+          <option value="">Select...</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Thal</label>
+        <select name="thal" required>
+          <option value="">Select...</option>
+          <option value="1">1 — Normal</option>
+          <option value="2">2 — Fixed Defect</option>
+          <option value="3">3 — Reversible Defect</option>
+        </select>
+      </div>
+
+    </div>
+
+    <button type="submit">🫀 Predict Now</button>
+  </form>
+
+  {% if prediction %}
+  <div class="result" style="border-color: {{ prediction.color }}; color: {{ prediction.color }};">
+    <h2>{{ prediction.label }}</h2>
+    <p>Model confidence</p>
+    <span class="confidence">{{ prediction.confidence }}%</span>
+  </div>
+  {% endif %}
+
+</div>
+</body>
+</html>
